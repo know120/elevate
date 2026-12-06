@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "elevate-dotnet"
+version = "0.1.0"
+description = "Cross-platform (Linux & Windows) .NET Framework to .NET 10 ASP.NET Core migration orchestrator powered by local AI coding harnesses."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+elevate = "elevate.cli:main"
+dotnet-elevate = "elevate.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
