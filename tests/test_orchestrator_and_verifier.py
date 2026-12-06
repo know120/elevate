@@ -6,11 +6,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from elevate.orchestrator import ELEVATE_DIR, migrate_application, migrate_batch  # noqa: E402
+from elevate.orchestrator import ELEVATE_DIR, _prepare_workspace, migrate_application, migrate_batch  # noqa: E402
 from elevate.verifier import verify_migration  # noqa: E402
 
 FIXTURE_APP = ROOT / "tests" / "fixtures" / "sample_legacy_app"
@@ -275,6 +276,19 @@ class OrchestratorAndVerifierTests(unittest.TestCase):
             self.assertTrue(all(r["status"] == "completed" for r in results))
             self.assertTrue((apps_root / "BATCH_MIGRATION_REPORT.md").is_file())
             self.assertTrue((apps_root / "batch_report.json").is_file())
+
+    def test_git_branch_safety_mode_uses_chore_prefix(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            app_dir = Path(tmp) / "app"
+            app_dir.mkdir()
+            with mock.patch("elevate.orchestrator.ensure_git_safety_branch", return_value=(True, "ok")) as m_git:
+                work, branch, backup = _prepare_workspace(
+                    app_dir, "20261206-abc123", "git-branch", None, lambda _m: None
+                )
+            self.assertEqual(work, app_dir.resolve())
+            self.assertEqual(branch, "chore/migrate-net10-20261206")
+            self.assertEqual(backup, "")
+            m_git.assert_called_once_with(app_dir.resolve(), "chore/migrate-net10-20261206")
 
 
 if __name__ == "__main__":

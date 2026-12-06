@@ -105,7 +105,7 @@ def _prepare_workspace(
         return work_path, "", ""
 
     if safety_mode == "git-branch":
-        branch = f"elevate/migrate-net10-{run_id[:8]}"
+        branch = f"chore/migrate-net10-{run_id[:8]}"
         ok, msg = ensure_git_safety_branch(src, branch)
         if ok:
             log(f"[safety:git-branch] {msg}")
